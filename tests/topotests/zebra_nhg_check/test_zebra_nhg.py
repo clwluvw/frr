@@ -373,6 +373,15 @@ def test_bgp_shutdown_some_links():
 
     assert success, "BGP routes are not using the same nexthop group"
 
+    step("Enable the redundant route update optimization on r2")
+
+    # The kernel provider only skips redundant route updates when explicitly
+    # asked to: skipping marks a route installed without programming it, which
+    # is only safe if the kernel copy is known to be present.
+    net["r2"].cmd(
+        'vtysh -c "configure terminal" -c "zebra dplane skip-redundant-route-updates"'
+    )
+
     step("Collect route update skips before link shutdown")
 
     def get_route_updates_skipped():

@@ -1712,6 +1712,18 @@ DEFPY_HIDDEN(nexthop_group_use_enable,
 	return CMD_SUCCESS;
 }
 
+DEFPY_HIDDEN(dplane_skip_redundant_route_updates,
+	     dplane_skip_redundant_route_updates_cmd,
+	     "[no] zebra dplane skip-redundant-route-updates",
+	     NO_STR
+	     ZEBRA_STR
+	     "Zebra dataplane\n"
+	     "Skip programming a route update whose nexthop group is unchanged\n")
+{
+	dplane_enable_skip_redundant_route_updates(!no);
+	return CMD_SUCCESS;
+}
+
 DEFPY_HIDDEN(proto_nexthop_group_only, proto_nexthop_group_only_cmd,
 	     "[no] zebra nexthop proto only",
 	     NO_STR ZEBRA_STR
@@ -4343,6 +4355,7 @@ void zebra_vty_init(void)
 
 	install_element(CONFIG_NODE, &zebra_nexthop_group_keep_cmd);
 	install_element(CONFIG_NODE, &nexthop_group_use_enable_cmd);
+	install_element(CONFIG_NODE, &dplane_skip_redundant_route_updates_cmd);
 	install_element(CONFIG_NODE, &proto_nexthop_group_only_cmd);
 	install_element(CONFIG_NODE, &backup_nexthop_recursive_use_enable_cmd);
 

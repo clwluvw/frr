@@ -302,6 +302,13 @@ enum dplane_tc_qdisc_notify_e {
 void dplane_enable_sys_route_notifs(void);
 
 /*
+ * Control whether the kernel provider may skip a redundant route update
+ * (same nexthop group id and type) by marking it successful without
+ * programming it. Off by default.
+ */
+void dplane_enable_skip_redundant_route_updates(bool set);
+
+/*
  * The dataplane context struct is used to exchange info between the main zebra
  * context and the dataplane module(s). If these are two independent pthreads,
  * they cannot share existing global data structures safely.

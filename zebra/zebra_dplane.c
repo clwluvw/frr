@@ -650,6 +650,15 @@ static struct zebra_dplane_globals {
 	/* Control whether system route notifications should be produced. */
 	bool dg_sys_route_notifs;
 
+	/*
+	 * Control whether the kernel provider may skip a route update whose
+	 * nexthop group id and type are unchanged, marking it successful
+	 * without programming it. That is only correct when the kernel copy is
+	 * known to still be present, which zebra cannot verify, so this is
+	 * off by default.
+	 */
+	bool dg_skip_redundant_route_updates;
+
 	/* Limit number of new updates dequeued at once, to pace an
 	 * incoming burst.
 	 */
@@ -809,6 +818,14 @@ struct zebra_dplane_ctx *dplane_ctx_alloc(void)
 void dplane_enable_sys_route_notifs(void)
 {
 	zdplane_info.dg_sys_route_notifs = true;
+}
+
+/*
+ * Control the kernel provider's redundant-route-update optimization.
+ */
+void dplane_enable_skip_redundant_route_updates(bool set)
+{
+	zdplane_info.dg_skip_redundant_route_updates = set;
 }
 
 /*
@@ -7048,6 +7065,9 @@ int dplane_config_write_helper(struct vty *vty)
 		vty_out(vty, "zebra dplane limit %u\n",
 			zdplane_info.dg_max_queued_updates);
 
+	if (zdplane_info.dg_skip_redundant_route_updates)
+		vty_out(vty, "zebra dplane skip-redundant-route-updates\n");
+
 	return 0;
 }
 
@@ -7917,7 +7937,8 @@ static int kernel_dplane_process_func(struct zebra_dplane_provider *prov)
 			continue;
 		}
 
-		if (zebra_nhg_kernel_nexthops_enabled() &&
+		if (zdplane_info.dg_skip_redundant_route_updates &&
+		    zebra_nhg_kernel_nexthops_enabled() &&
 		    dplane_ctx_get_op(ctx) == DPLANE_OP_ROUTE_UPDATE &&
 		    dplane_ctx_get_old_nhe_id(ctx) == dplane_ctx_get_nhe_id(ctx) &&
 		    dplane_ctx_get_old_type(ctx) == dplane_ctx_get_type(ctx)) {
